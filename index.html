@@ -188,18 +188,15 @@ window.scrollTo(0,0);
 }
 
 async function loadData(){
-var v=document.getElementById("view");
-v.innerHTML='<p class="empty">Memuat aset...</p>';
 const { data, error } = await sb.from("assets").select("*").order("created_at", { ascending: false });
 if(error){
-  v.innerHTML='<p class="empty">Gagal memuat data dari server.</p>';
-  console.error(error);
-  return;
+  console.error("Supabase error:", error);
+  items = [];
+} else {
+  items = data || [];
 }
-items = data || [];
 route();
 }
-
 window.addEventListener("hashchange",route);
 loadData();
 </script>
