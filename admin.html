@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Panel Admin – PIXELPOP</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Gochi+Hand&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#F6F4EC;--grid:#D5E3EA;--ink:#222036;--card:#FFFFFF;--yel:#FFD84D;--pink:#FF8FB1;--sky:#7CCBF2;--mint:#9BE3B8;--muted:#5C5A70;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1E1D2B;--grid:#2A2940;--ink:#F2EFE6;--card:#2B2A3F;--muted:#B5B2C8}}
+:root[data-theme="dark"]{--bg:#1E1D2B;--grid:#2A2940;--ink:#F2EFE6;--card:#2B2A3F;--muted:#B5B2C8}
+*{box-sizing:border-box}
+body{margin:0;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;color:var(--ink);font-family:"Patrick Hand","Comic Sans MS","Segoe Print",cursive;font-size:19px;line-height:1.45}
+.wrap{max-width:1000px;margin:0 auto;padding:20px 18px 48px}
+.wob{border:3px solid var(--ink);border-radius:255px 18px 225px 18px/18px 225px 18px 255px}
+header{text-align:center;padding:14px 0 24px}
+h1{margin:0;line-height:1}
+h1 a{font-family:"Gochi Hand","Patrick Hand",cursive;font-size:clamp(42px,8vw,64px);letter-spacing:2px;transform:rotate(-2deg);display:inline-block;text-decoration:none;color:#222036;background:var(--yel);padding:0 14px;border:3px solid var(--ink);border-radius:255px 18px 225px 18px/18px 225px 18px 255px;box-shadow:6px 6px 0 var(--ink)}
+.tabs{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:20px 0 28px}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px dashed var(--pink);outline-offset:3px}
+button{font:inherit;color:var(--ink);cursor:pointer}
+button:disabled{opacity:0.6;cursor:not-allowed}
+.tab{display:inline-block;text-decoration:none;color:var(--ink);padding:6px 16px;background:var(--card);border:3px solid var(--ink);border-radius:255px 14px 225px 14px/14px 225px 14px 255px}
+.tab[aria-current="page"]{background:var(--pink);color:#222036;box-shadow:4px 4px 0 var(--ink);transform:rotate(-1.5deg)}
+.pagehead{display:flex;align-items:center;gap:16px;margin-bottom:22px}
+.pagehead .big{font-size:44px;width:78px;height:78px;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:4px 4px 0 var(--ink);transform:rotate(-3deg)}
+.pagehead h2{font-family:"Gochi Hand","Patrick Hand",cursive;font-weight:400;font-size:clamp(32px,6vw,46px);margin:0;line-height:1.05}
+.pagehead p{margin:2px 0 0;color:var(--muted)}
+.sub{font-family:"Gochi Hand","Patrick Hand",cursive;font-weight:400;font-size:32px;margin:0 0 16px}
+.card{background:var(--card);padding:20px;box-shadow:5px 5px 0 var(--ink)}
+.card h3{margin:0 0 12px;font-size:24px;font-weight:400}
+.c-sfx{background:var(--yel)}.c-overlay{background:var(--sky)}.c-motion{background:var(--mint)}.c-sticker{background:var(--pink)}
+.meta{color:var(--muted);font-size:16px;margin:0}
+.dl{width:100%;padding:8px;background:var(--yel);color:#222036;border:3px solid var(--ink);border-radius:255px 12px 225px 12px/12px 225px 12px 255px}
+.dl:hover:not(:disabled){background:var(--mint)}
+.empty{text-align:center;padding:30px 0;font-size:22px}
+.back{display:inline-block;margin-top:34px;color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);background:var(--ink);color:var(--bg);padding:10px 20px;border-radius:14px;opacity:0;pointer-events:none;transition:.25s;max-width:90vw;text-align:center;z-index:99}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.adm{max-width:720px;margin:0 auto}
+.fld{display:block;width:100%;font:inherit;padding:8px 14px;margin-bottom:12px;background:var(--card);color:var(--ink)}
+.btn{padding:6px 14px;background:var(--card)}
+.btn.y{background:var(--yel);color:#222036}.btn.r{background:var(--pink);color:#222036}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--card);padding:10px 16px;margin-bottom:16px;box-shadow:4px 4px 0 var(--ink)}
+.row .grow{flex:1;min-width:150px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1><a href="index.html">PIXELPOP</a></h1></header>
+<main id="view"></main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const SUPABASE_URL = "https://jcxpdndkircgtccqowrn.supabase.co";
+const SUPABASE_KEY = "sb_publishable_u2KqeeC_C3ANNP1avcMLoQ_m308WU5E";
+const CLOUDINARY_CLOUD = "yryqbs03";
+const CLOUDINARY_PRESET = "pixelpop_upload";
+
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+var pages=[
+{id:"sound-effect",c:"sfx",n:"Sound Effect",e:"🔊"},
+{id:"overlays",c:"overlay",n:"Overlays",e:"📺"},
+{id:"motion-background",c:"motion",n:"Motion Background",e:"💨"},
+{id:"sticker-meme",c:"sticker",n:"Sticker Meme",e:"🙀"}
+];
+
+var items = [];
+var tt;
+function toast(x){var e=document.getElementById("toast");e.textContent=x;e.classList.add("on");clearTimeout(tt);tt=setTimeout(function(){e.classList.remove("on")},2600)}
+function el(tag,cls,txt){var x=document.createElement(tag);if(cls)x.className=cls;if(txt!==undefined)x.textContent=txt;return x}
+function count(c){return items.filter(function(i){return i.category===c}).length}
+
+var currentUser = null, adminCat = "sfx", editing = null, confirmDel = null;
+
+async function checkAuth(){
+const { data } = await sb.auth.getSession();
+currentUser = data.session ? data.session.user : null;
+if(currentUser){
+  await fetchAssets();
+}
+render();
+}
+
+async function fetchAssets(){
+const { data, error } = await sb.from("assets").select("*").order("created_at", { ascending: false });
+if(error){
+  toast("Gagal memuat data: " + error.message);
+  return;
+}
+items = data || [];
+}
+
+function render(){
+var v=document.getElementById("view");
+v.innerHTML="";
+var f=el("div","adm");
+v.appendChild(f);
+if(currentUser) panelView(f);
+else loginView(f);
+}
+
+function loginView(f){
+var h=el("div","pagehead"),big=el("div","big wob c-sfx","🔑");big.setAttribute("aria-hidden","true");
+var t=el("div");t.append(el("h2","","Masuk Admin"),el("p","","Khusus pengelola PIXELPOP."));h.append(big,t);
+var c=el("div","card wob");
+var e=el("input","fld wob");e.type="email";e.placeholder="Email Admin";e.setAttribute("aria-label","Email");
+var p=el("input","fld wob");p.type="password";p.placeholder="Password";p.setAttribute("aria-label","Password");
+var b=el("button","dl wob","Masuk");
+b.onclick=async function(){
+  if(!e.value || !p.value){toast("Isi email dan password dulu.");return}
+  b.disabled = true; b.textContent = "Memeriksa...";
+  const { data, error } = await sb.auth.signInWithPassword({
+    email: e.value.trim(),
+    password: p.value
+  });
+  if(error){
+    toast("Login gagal: " + error.message);
+    b.disabled = false; b.textContent = "Masuk";
+    return;
+  }
+  currentUser = data.user;
+  toast("Berhasil masuk!");
+  await fetchAssets();
+  render();
+};
+p.addEventListener("keydown", function(ev){if(ev.key==="Enter")b.click()});
+c.append(e,p,b);
+var bk=el("a","back","← Kembali ke situs utama");bk.href="index.html";
+f.append(h,c,bk);
+}
+
+async function uploadToCloudinary(file){
+var formData = new FormData();
+formData.append("file", file);
+formData.append("upload_preset", CLOUDINARY_PRESET);
+// 'auto' mendukung gambar, video, dan audio (mp3/wav) secara otomatis
+var res = await fetch("https://api.cloudinary.com/v1_1/" + CLOUDINARY_CLOUD + "/auto/upload", {
+  method: "POST",
+  body: formData
+});
+var json = await res.json();
+if(!res.ok) throw new Error(json.error ? json.error.message : "Upload ke Cloudinary gagal");
+return json.secure_url;
+}
+
+function panelView(f){
+f.innerHTML="";
+var cp=pages.filter(function(x){return x.c===adminCat})[0];
+var h=el("div","pagehead"),big=el("div","big wob c-"+cp.c,"🛠️");big.setAttribute("aria-hidden","true");
+var t=el("div");t.style.flex="1";t.append(el("h2","","Panel Admin"),el("p","","Tambah, edit, dan hapus aset per kategori."));
+var out=el("button","btn wob","Keluar");
+out.onclick=async function(){
+  await sb.auth.signOut();
+  currentUser = null;
+  render();
+};
+h.append(big,t,out);
+
+var tb=el("div","tabs");
+pages.forEach(function(p){
+  var b=el("button","tab",p.n);
+  if(p.c===adminCat)b.setAttribute("aria-current","page");
+  b.onclick=function(){adminCat=p.c;editing=null;confirmDel=null;panelView(f)};
+  tb.appendChild(b);
+});
+
+var fm=el("div","card wob");fm.style.marginBottom="30px";
+var ti=el("input","fld wob"),fo=el("input","fld wob"),fi=el("input","fld wob");
+ti.placeholder="Judul aset di "+cp.n;ti.setAttribute("aria-label","Judul aset");
+fo.placeholder="Keterangan format (misal: 0:02 · MP3 atau 1080p · Loop)";fo.setAttribute("aria-label","Format");
+fi.type="file";fi.setAttribute("aria-label","File aset");
+var ad=el("button","dl wob","Upload & Tambah ke "+cp.n);
+
+ad.onclick=async function(){
+  var n=ti.value.trim();
+  var file=fi.files[0];
+  if(!n){toast("Isi judul dulu.");return}
+  if(!file){toast("Pilih file media yang ingin di-upload.");return}
+
+  ad.disabled = true;
+  ad.textContent = "Mengunggah file ke Cloudinary...";
+  try {
+    var fileUrl = await uploadToCloudinary(file);
+    ad.textContent = "Menyimpan ke database...";
+    var ext = file.name.split(".").pop().toUpperCase();
+    var m = fo.value.trim() || ext;
+
+    const { error } = await sb.from("assets").insert([{
+      category: cp.c,
+      title: n,
+      meta: m,
+      file_url: fileUrl,
+      emoji: cp.e
+    }]);
+
+    if(error) throw error;
+    toast("Aset berhasil ditambahkan!");
+    await fetchAssets();
+    panelView(f);
+  } catch (err) {
+    toast("Error: " + err.message);
+    ad.disabled = false;
+    ad.textContent = "Upload & Tambah ke "+cp.n;
+  }
+};
+fm.append(el("h3","","Tambah aset baru"),ti,fo,fi,ad);
+
+var ls=el("div");ls.appendChild(el("h2","sub",cp.n+" ("+count(cp.c)+")"));
+var list=items.filter(function(i){return i.category===cp.c});
+if(!list.length)ls.appendChild(el("p","empty","Belum ada aset di kategori ini. Tambahkan lewat form di atas."));
+
+list.forEach(function(it){
+  var r=el("div","row wob"),g=el("div","grow");
+  if(editing===it){
+    var ei=el("input","fld wob");ei.value=it.title;ei.style.marginBottom="6px";ei.setAttribute("aria-label","Judul baru");
+    var em=el("input","fld wob");em.value=it.meta;em.style.marginBottom="0";em.setAttribute("aria-label","Keterangan baru");
+    g.append(ei, em);
+    var sv=el("button","btn y wob","Simpan");
+    sv.onclick=async function(){
+      var n=ei.value.trim(), m=em.value.trim();
+      if(!n)return;
+      sv.disabled=true;sv.textContent="...";
+      const { error } = await sb.from("assets").update({ title: n, meta: m }).eq("id", it.id);
+      if(error){toast("Gagal update: "+error.message);sv.disabled=false;sv.textContent="Simpan";return}
+      editing=null;
+      toast("Perubahan disimpan.");
+      await fetchAssets();
+      panelView(f);
+    };
+    var ca=el("button","btn wob","Batal");ca.onclick=function(){editing=null;panelView(f)};
+    r.append(g,sv,ca);
+  }else{
+    var link=el("a","",it.title);link.href=it.file_url;link.target="_blank";link.style.color="inherit";link.style.fontWeight="bold";
+    g.append(link,el("div","meta",it.meta));
+    var ed=el("button","btn wob","Edit");ed.onclick=function(){editing=it;confirmDel=null;panelView(f)};
+    var dl=el("button","btn r wob",confirmDel===it?"Yakin hapus?":"Hapus");
+    dl.onclick=async function(){
+      if(confirmDel===it){
+        dl.disabled=true;dl.textContent="Menghapus...";
+        const { error } = await sb.from("assets").delete().eq("id", it.id);
+        if(error){toast("Gagal hapus: "+error.message);dl.disabled=false;return}
+        confirmDel=null;
+        toast("Aset dihapus.");
+        await fetchAssets();
+        panelView(f);
+      }else{
+        confirmDel=it;
+        panelView(f);
+      }
+    };
+    r.append(g,ed,dl);
+  }
+  ls.appendChild(r);
+});
+
+var bk=el("a","back","← Lihat situs utama");bk.href="index.html";
+f.append(h,tb,fm,ls,bk);
+}
+
+checkAuth();
+</script>
+</body>
+</html>
