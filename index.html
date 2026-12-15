@@ -14,60 +14,130 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 :root[data-theme="dark"]{--bg:#1E1D2B;--grid:#2A2940;--ink:#F2EFE6;--card:#2B2A3F;--muted:#B5B2C8}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
-body{margin:0;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;color:var(--ink);font-family:"Patrick Hand","Comic Sans MS","Segoe Print",cursive;font-size:19px;line-height:1.45}
-.wrap{max-width:1000px;margin:0 auto;padding:20px 18px 48px}
+body{margin:0;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;color:var(--ink);font-family:"Patrick Hand","Comic Sans MS","Segoe Print",cursive;font-size:19px;line-height:1.45;overflow-x:hidden}
+
+/* Floating Doodles di Background */
+.doodles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.doodle{position:absolute;font-size:32px;opacity:.45;animation:floatDoodle 5s ease-in-out infinite}
+.d1{top:12%;left:4%;animation-delay:0s}
+.d2{top:28%;right:5%;animation-delay:1.2s}
+.d3{top:58%;left:3%;animation-delay:2.4s}
+.d4{top:74%;right:4%;animation-delay:3.1s}
+.d5{top:42%;right:2%;font-size:26px;animation-delay:1.8s}
+@keyframes floatDoodle{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-14px) rotate(8deg)}}
+
+.wrap{max-width:1000px;margin:0 auto;padding:20px 18px 48px;position:relative;z-index:1}
 .wob{border:3px solid var(--ink);border-radius:255px 18px 225px 18px/18px 225px 18px 255px}
 header{text-align:center;padding:14px 0 6px}
 h1{margin:0;line-height:1}
-h1 a{font-family:"Gochi Hand","Patrick Hand",cursive;font-size:clamp(46px,10vw,76px);letter-spacing:2px;transform:rotate(-2deg);display:inline-block;text-decoration:none;color:#222036;background:var(--yel);padding:0 14px;border:3px solid var(--ink);border-radius:255px 18px 225px 18px/18px 225px 18px 255px;box-shadow:6px 6px 0 var(--ink)}
-.tabs{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:24px 0 28px}
+h1 a{font-family:"Gochi Hand","Patrick Hand",cursive;font-size:clamp(46px,10vw,76px);letter-spacing:2px;transform:rotate(-2deg);display:inline-block;text-decoration:none;color:#222036;background:var(--yel);padding:0 14px;border:3px solid var(--ink);border-radius:255px 18px 225px 18px/18px 225px 18px 255px;box-shadow:6px 6px 0 var(--ink);transition:transform .2s,box-shadow .2s}
+h1 a:hover{transform:rotate(0deg) scale(1.03);box-shadow:8px 8px 0 var(--ink)}
+
+.tabs{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:24px 0 20px}
 a:focus-visible,button:focus-visible,input:focus-visible{outline:3px dashed var(--pink);outline-offset:3px}
 button{font:inherit;color:var(--ink);cursor:pointer}
-.tab{display:inline-block;text-decoration:none;color:var(--ink);padding:6px 16px;background:var(--card);border:3px solid var(--ink);border-radius:255px 14px 225px 14px/14px 225px 14px 255px}
+.tab{display:inline-block;text-decoration:none;color:var(--ink);padding:6px 16px;background:var(--card);border:3px solid var(--ink);border-radius:255px 14px 225px 14px/14px 225px 14px 255px;transition:transform .15s,box-shadow .15s}
+.tab:hover{transform:translateY(-2px);box-shadow:3px 3px 0 var(--ink)}
 .tab[aria-current="page"]{background:var(--pink);color:#222036;box-shadow:4px 4px 0 var(--ink);transform:rotate(-1.5deg)}
-.tag{margin:0 auto 26px;max-width:36ch;font-size:24px;text-align:center}
+
+/* Marquee Pita Teks Berjalan */
+.marquee{background:var(--mint);color:#222036;border:3px solid var(--ink);border-radius:255px 14px 225px 14px/14px 225px 14px 255px;box-shadow:4px 4px 0 var(--ink);overflow:hidden;white-space:nowrap;padding:6px 0;margin:0 auto 24px;max-width:760px;transform:rotate(.6deg)}
+.marquee-track{display:inline-block;animation:scrollText 18s linear infinite;font-size:18px;letter-spacing:.5px}
+.marquee:hover .marquee-track{animation-play-state:paused}
+@keyframes scrollText{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+.tag{margin:0 auto 20px;max-width:36ch;font-size:24px;text-align:center}
+
+/* Global Search & Filter Tags di Beranda */
+.home-search{max-width:540px;margin:0 auto 32px;text-align:center}
+.home-search input{width:100%;font:inherit;padding:10px 18px;background:var(--card);color:var(--ink);box-shadow:4px 4px 0 var(--ink);transition:transform .15s}
+.home-search input:focus{transform:translateY(-2px)}
+.quick-tags{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.qtag{background:var(--card);border:2px solid var(--ink);border-radius:99px;padding:2px 12px;font-size:16px;box-shadow:2px 2px 0 var(--ink);transition:transform .12s,background .12s}
+.qtag:hover{background:var(--yel);color:#222036;transform:translateY(-2px)}
+.qtag.active{background:var(--pink);color:#222036}
+
 .pagehead{display:flex;align-items:center;gap:16px;margin-bottom:18px}
 .pagehead .big{font-size:48px;width:84px;height:84px;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:4px 4px 0 var(--ink);transform:rotate(-3deg)}
 .pagehead h2{font-family:"Gochi Hand","Patrick Hand",cursive;font-weight:400;font-size:clamp(34px,7vw,50px);margin:0;line-height:1.05}
 .pagehead p{margin:2px 0 0;color:var(--muted)}
 .search{margin:0 0 24px;max-width:480px}
-.search input{width:100%;font:inherit;padding:10px 16px;background:var(--card);color:var(--ink)}
+.search input{width:100%;font:inherit;padding:10px 16px;background:var(--card);color:var(--ink);box-shadow:4px 4px 0 var(--ink)}
+
 .cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px;margin-bottom:40px}
-.cat{display:block;padding:18px;text-decoration:none;color:#222036;box-shadow:6px 6px 0 var(--ink);transition:transform .15s}
+.cat{display:block;padding:18px;text-decoration:none;color:#222036;box-shadow:6px 6px 0 var(--ink);transition:transform .18s cubic-bezier(.34,1.56,.64,1),box-shadow .18s}
 .cat:nth-child(odd){transform:rotate(-1.2deg)}.cat:nth-child(even){transform:rotate(1deg)}
-.cat:hover{transform:rotate(0) translateY(-4px)}
-.cat .em{font-size:50px;line-height:1}
+.cat:hover{transform:rotate(0) translateY(-6px) scale(1.02);box-shadow:9px 9px 0 var(--ink)}
+.cat .em{font-size:50px;line-height:1;display:inline-block;transition:transform .2s}
+.cat:hover .em{transform:scale(1.15) rotate(-6deg)}
 .cat h3{font-family:"Gochi Hand","Patrick Hand",cursive;font-weight:400;font-size:30px;margin:8px 0 2px}
 .cat p{margin:0}
-.sub{font-family:"Gochi Hand","Patrick Hand",cursive;font-weight:400;font-size:32px;margin:0 0 16px}
+
+.sub-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:0 0 16px}
+.sub{font-family:"Gochi Hand","Patrick Hand",cursive;font-weight:400;font-size:32px;margin:0}
+
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:24px}
-.card{background:var(--card);padding:14px;box-shadow:5px 5px 0 var(--ink);transition:transform .15s}
+.card{background:var(--card);padding:14px;box-shadow:5px 5px 0 var(--ink);transition:transform .18s cubic-bezier(.34,1.56,.64,1),box-shadow .18s;position:relative}
 .card:nth-child(3n+1){transform:rotate(-1deg)}.card:nth-child(3n+2){transform:rotate(.8deg)}
-.card:hover{transform:rotate(0) translateY(-3px)}
+.card:hover{transform:rotate(0) translateY(-5px);box-shadow:8px 8px 0 var(--ink)}
+
+/* Badge Baru */
+.badge{position:absolute;top:-10px;right:-8px;background:var(--pink);color:#222036;font-size:14px;padding:2px 10px;border:2px solid var(--ink);border-radius:99px;box-shadow:2px 2px 0 var(--ink);transform:rotate(6deg);z-index:2;font-weight:bold}
+
 .thumb{height:124px;display:flex;align-items:center;justify-content:center;font-size:54px;border:3px solid var(--ink);border-radius:12px 40px 14px 40px/40px 14px 40px 14px;margin-bottom:10px;color:#222036;overflow:hidden;position:relative}
 .thumb img,.thumb video{width:100%;height:100%;object-fit:cover}
 .c-sfx{background:var(--yel)}.c-overlay{background:var(--sky)}.c-motion{background:var(--mint)}.c-sticker{background:var(--pink)}
-.play{width:62px;height:62px;border-radius:50%;background:var(--card);border:3px solid var(--ink);font-size:26px;box-shadow:3px 3px 0 var(--ink);color:#222036}
+
+.play{width:62px;height:62px;border-radius:50%;background:var(--card);border:3px solid var(--ink);font-size:26px;box-shadow:3px 3px 0 var(--ink);color:#222036;z-index:2;transition:transform .15s,background .15s}
+.play:hover{transform:scale(1.08)}
 .play:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.play.playing{background:var(--pink);animation:pulsePlay 1s infinite}
+@keyframes pulsePlay{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+
+/* Audio Waveform Visualizer */
+.wave{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:5px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:1}
+.thumb.is-playing .wave{opacity:.35}
+.wave span{width:6px;height:20px;background:var(--ink);border-radius:4px;animation:eq .5s ease-in-out infinite alternate}
+.wave span:nth-child(2){animation-delay:.1s;height:45px}
+.wave span:nth-child(3){animation-delay:.25s;height:65px}
+.wave span:nth-child(4){animation-delay:.15s;height:35px}
+.wave span:nth-child(5){animation-delay:.3s;height:55px}
+.wave span:nth-child(6){animation-delay:.05s;height:25px}
+@keyframes eq{0%{transform:scaleY(.3)}100%{transform:scaleY(1.2)}}
+
 .card h3{margin:0;font-size:21px;font-weight:400}
 .meta{color:var(--muted);font-size:16px;margin:0 0 10px}
-.dl{display:block;text-align:center;text-decoration:none;width:100%;padding:6px;background:var(--yel);color:#222036;border:3px solid var(--ink);border-radius:255px 12px 225px 12px/12px 225px 12px 255px}
+.dl{display:block;text-align:center;text-decoration:none;width:100%;padding:6px;background:var(--yel);color:#222036;border:3px solid var(--ink);border-radius:255px 12px 225px 12px/12px 225px 12px 255px;transition:background .15s,transform .1s}
 .dl:hover{background:var(--mint)}
+.dl:active{transform:translate(2px,2px)}
+
 .empty{text-align:center;padding:30px 0;font-size:22px}
 .back{display:inline-block;margin-top:34px;color:var(--ink)}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);background:var(--ink);color:var(--bg);padding:10px 20px;border-radius:14px;opacity:0;pointer-events:none;transition:.25s;max-width:90vw;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);background:var(--ink);color:var(--bg);padding:10px 20px;border-radius:14px;opacity:0;pointer-events:none;transition:.25s;max-width:90vw;text-align:center;z-index:10}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 footer{text-align:center;margin-top:44px;color:var(--muted);font-size:17px}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:680px){.doodles{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
+
+<div class="doodles" aria-hidden="true">
+  <span class="doodle d1">✨</span>
+  <span class="doodle d2">⚡</span>
+  <span class="doodle d3">💥</span>
+  <span class="doodle d4">🎬</span>
+  <span class="doodle d5">⭐</span>
+</div>
+
 <div class="wrap">
-<header><h1><a href="#beranda">PIXELPOP</a></h1></header><nav class="tabs" id="nav" aria-label="Halaman"></nav>
+<header><h1><a href="#beranda">PIXELPOP</a></h1></header>
+<nav class="tabs" id="nav" aria-label="Halaman"></nav>
 <main id="view"></main>
 <footer>Semua aset gratis dipakai untuk kebutuhan editing dan konten.</footer>
 </div>
 <div class="toast" id="toast" role="status"></div>
+
 <script>
 const SUPABASE_URL = "https://jcxpdndkircgtccqowrn.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpjeHBkbmRraXJjZ3RjY3Fvd3JuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyNTA3NTUsImV4cCI6MjExMjgyNjc1NX0.JV18NYMnGbItwBzRYGhYTxYIFYg_v8kAL1Ns2xUIOac";
@@ -83,119 +153,229 @@ var pages=[
 var items = [];
 var currentAudio = null;
 var currentBtn = null;
+var currentThumb = null;
 
 var tt;
 function toast(x){var e=document.getElementById("toast");e.textContent=x;e.classList.add("on");clearTimeout(tt);tt=setTimeout(function(){e.classList.remove("on")},2200)}
 function el(tag,cls,txt){var x=document.createElement(tag);if(cls)x.className=cls;if(txt!==undefined)x.textContent=txt;return x}
 
-function toggleAudio(url, btn){
-if(currentAudio && currentBtn === btn){
-  if(!currentAudio.paused){currentAudio.pause();currentAudio.currentTime=0;btn.textContent="▶";return}
+function stopCurrentAudio(){
+  if(currentAudio){
+    currentAudio.pause();
+    currentAudio.currentTime=0;
+  }
+  if(currentBtn){
+    currentBtn.textContent="▶";
+    currentBtn.classList.remove("playing");
+  }
+  if(currentThumb){
+    currentThumb.classList.remove("is-playing");
+  }
 }
-if(currentAudio){currentAudio.pause();currentAudio.currentTime=0;if(currentBtn)currentBtn.textContent="▶"}
-currentAudio = new Audio(url);
-currentBtn = btn;
-btn.textContent = "⏹";
-currentAudio.play().catch(function(){toast("Gagal memutar audio.")});
-currentAudio.onended = function(){btn.textContent = "▶"};
+
+function toggleAudio(url, btn, thumb){
+  if(currentAudio && currentBtn === btn){
+    if(!currentAudio.paused){
+      stopCurrentAudio();
+      currentAudio = null;
+      currentBtn = null;
+      currentThumb = null;
+      return;
+    }
+  }
+  stopCurrentAudio();
+  currentAudio = new Audio(url);
+  currentBtn = btn;
+  currentThumb = thumb;
+  btn.textContent = "⏹";
+  btn.classList.add("playing");
+  thumb.classList.add("is-playing");
+  currentAudio.play().catch(function(){
+    toast("Gagal memutar audio.");
+    stopCurrentAudio();
+  });
+  currentAudio.onended = function(){
+    stopCurrentAudio();
+    currentAudio = null;
+    currentBtn = null;
+    currentThumb = null;
+  };
 }
 
 function getDownloadUrl(url, title){
-if(url && url.includes("cloudinary.com") && url.includes("/upload/")){
-  var cleanName = title.replace(/[^a-zA-Z0-9_-]/g, "_");
-  return url.replace("/upload/", "/upload/fl_attachment:" + cleanName + "/");
-}
-return url;
+  if(url && url.includes("cloudinary.com") && url.includes("/upload/")){
+    var cleanName = title.replace(/[^a-zA-Z0-9_-]/g, "_");
+    return url.replace("/upload/", "/upload/fl_attachment:" + cleanName + "/");
+  }
+  return url;
 }
 
-function card(it){
-var d=el("article","card wob"),th=el("div","thumb c-"+it.category);
-if(it.category === "sfx"){
-  var p=el("button","play","▶");
-  p.setAttribute("aria-label","Putar "+it.title);
-  p.onclick=function(){toggleAudio(it.file_url, p)};
-  th.appendChild(p);
-} else if(it.file_url && /\.(mp4|webm|mov)(\?|$)/i.test(it.file_url)){
-  var vid=document.createElement("video");
-  vid.src=it.file_url;vid.muted=true;vid.loop=true;vid.playsInline=true;
-  vid.onmouseenter=function(){vid.play().catch(function(){})};
-  vid.onmouseleave=function(){vid.pause();vid.currentTime=0};
-  th.appendChild(vid);
-} else if(it.file_url && /\.(png|jpg|jpeg|gif|webp)(\?|$)/i.test(it.file_url)){
-  var img=document.createElement("img");
-  img.src=it.file_url;img.alt=it.title;img.loading="lazy";
-  th.appendChild(img);
-} else {
-  var pg=pages.find(function(x){return x.c===it.category});
-  th.textContent=it.emoji || (pg ? pg.e : "📦");
-}
-var b=el("a","dl wob","Download");
-b.href=getDownloadUrl(it.file_url, it.title);
-b.target="_blank";
-b.rel="noopener";
-d.append(th,el("h3","",it.title),el("p","meta",it.meta),b);
-return d;
+function card(it, isNew){
+  var d=el("article","card wob"),th=el("div","thumb c-"+it.category);
+  if(isNew){
+    d.appendChild(el("span","badge","🔥 BARU"));
+  }
+  if(it.category === "sfx"){
+    var wave=el("div","wave");
+    for(var w=0;w<6;w++) wave.appendChild(document.createElement("span"));
+    var p=el("button","play","▶");
+    p.setAttribute("aria-label","Putar "+it.title);
+    p.onclick=function(){toggleAudio(it.file_url, p, th)};
+    th.append(wave, p);
+  } else if(it.file_url && /\.(mp4|webm|mov)(\?|$)/i.test(it.file_url)){
+    var vid=document.createElement("video");
+    vid.src=it.file_url;vid.muted=true;vid.loop=true;vid.playsInline=true;
+    vid.onmouseenter=function(){vid.play().catch(function(){})};
+    vid.onmouseleave=function(){vid.pause();vid.currentTime=0};
+    th.appendChild(vid);
+  } else if(it.file_url && /\.(png|jpg|jpeg|gif|webp)(\?|$)/i.test(it.file_url)){
+    var img=document.createElement("img");
+    img.src=it.file_url;img.alt=it.title;img.loading="lazy";
+    th.appendChild(img);
+  } else {
+    var pg=pages.find(function(x){return x.c===it.category});
+    th.textContent=it.emoji || (pg ? pg.e : "📦");
+  }
+  var b=el("a","dl wob","Download");
+  b.href=getDownloadUrl(it.file_url, it.title);
+  b.target="_blank";
+  b.rel="noopener";
+  d.append(th,el("h3","",it.title),el("p","meta",it.meta),b);
+  return d;
 }
 
 function count(c){return items.filter(function(i){return i.category===c}).length}
 
 function nav(cur){
-var n=document.getElementById("nav");n.innerHTML="";
-[{id:"beranda",n:"Beranda"}].concat(pages).forEach(function(p){var a=el("a","tab",p.n);a.href="#"+p.id;if(p.id===cur)a.setAttribute("aria-current","page");n.appendChild(a)})}
+  var n=document.getElementById("nav");n.innerHTML="";
+  [{id:"beranda",n:"Beranda"}].concat(pages).forEach(function(p){
+    var a=el("a","tab",p.n);a.href="#"+p.id;
+    if(p.id===cur)a.setAttribute("aria-current","page");
+    n.appendChild(a);
+  });
+}
 
 function home(v){
-v.appendChild(el("p","tag","Aset editan buat video meme. Pilih kategori, dengar, download."));
-var g=el("div","cats");
-pages.forEach(function(p){
-  var a=el("a","cat wob c-"+p.c);a.href="#"+p.id;
-  a.append(el("div","em",p.e),el("h3","",p.n),el("p","",p.d),el("p","meta",count(p.c)+" aset"));
-  a.querySelector(".meta").style.color="#222036";
-  g.appendChild(a);
-});
-v.appendChild(g);
-v.appendChild(el("h2","sub","Baru ditambah"));
-if(!items.length){
-  v.appendChild(el("p","empty","Belum ada aset yang diunggah. Tambahkan lewat Panel Admin!"));
-  return;
-}
-var gr=el("div","grid");
-items.slice(0,8).forEach(function(i){gr.appendChild(card(i))});
-v.appendChild(gr);
+  // Marquee
+  var mq=el("div","marquee");
+  var tr=el("div","marquee-track","🔥 100% GRATIS BUAT NGONTEN • TINGGAL KLIK & DOWNLOAD • UPDATE ASET MEME TIAP MINGGU • BEBAS DIPAKAI DI YOUTUBE, TIKTOK & REELS • 🔥 100% GRATIS BUAT NGONTEN • TINGGAL KLIK & DOWNLOAD • UPDATE ASET MEME TIAP MINGGU • BEBAS DIPAKAI DI YOUTUBE, TIKTOK & REELS • ");
+  mq.appendChild(tr);
+  v.appendChild(mq);
+
+  v.appendChild(el("p","tag","Aset editan buat video meme. Pilih kategori, dengar, download."));
+
+  // Global Search Bar + Quick Tags
+  var sBox=el("div","home-search");
+  var inp=el("input","wob");
+  inp.type="search";
+  inp.placeholder="🔍 Cari semua aset meme (contoh: laugh, explosion, among us)...";
+  inp.setAttribute("aria-label","Cari semua aset meme");
+  sBox.appendChild(inp);
+
+  var qWrap=el("div","quick-tags");
+  ["Laugh","Shock","Explosion","Meme","Among Us"].forEach(function(tag){
+    var btn=el("button","qtag","#"+tag);
+    btn.type="button";
+    btn.onclick=function(){
+      if(inp.value.toLowerCase()===tag.toLowerCase()){
+        inp.value="";
+        btn.classList.remove("active");
+      } else {
+        document.querySelectorAll(".qtag").forEach(function(b){b.classList.remove("active")});
+        inp.value=tag;
+        btn.classList.add("active");
+      }
+      renderHomeGrid();
+    };
+    qWrap.appendChild(btn);
+  });
+  sBox.appendChild(qWrap);
+  v.appendChild(sBox);
+
+  // Kategori Cards
+  var g=el("div","cats");
+  pages.forEach(function(p){
+    var a=el("a","cat wob c-"+p.c);a.href="#"+p.id;
+    a.append(el("div","em",p.e),el("h3","",p.n),el("p","",p.d),el("p","meta",count(p.c)+" aset"));
+    a.querySelector(".meta").style.color="#222036";
+    g.appendChild(a);
+  });
+  v.appendChild(g);
+
+  // Section Baru Ditambah / Hasil Pencarian
+  var subRow=el("div","sub-row");
+  var subTitle=el("h2","sub","Baru ditambah");
+  subRow.appendChild(subTitle);
+  v.appendChild(subRow);
+
+  if(!items.length){
+    v.appendChild(el("p","empty","Belum ada aset yang diunggah. Tambahkan lewat Panel Admin!"));
+    return;
+  }
+
+  var gr=el("div","grid");
+  var em=el("p","empty","Aset yang kamu cari tidak ditemukan 😅");
+  em.hidden=true;
+  v.append(gr,em);
+
+  function renderHomeGrid(){
+    var q=inp.value.trim().toLowerCase();
+    gr.innerHTML="";
+    if(q){
+      subTitle.textContent='Hasil pencarian "'+inp.value.trim()+'"';
+      var filtered=items.filter(function(i){
+        return (i.title+" "+(i.meta||"")+" "+i.category).toLowerCase().indexOf(q)>=0;
+      });
+      filtered.forEach(function(i){gr.appendChild(card(i, false))});
+      em.hidden=filtered.length>0;
+    } else {
+      subTitle.textContent="Baru ditambah";
+      items.slice(0,8).forEach(function(i, idx){gr.appendChild(card(i, idx<3))});
+      em.hidden=true;
+    }
+  }
+
+  inp.addEventListener("input",function(){
+    document.querySelectorAll(".qtag").forEach(function(b){b.classList.remove("active")});
+    renderHomeGrid();
+  });
+  renderHomeGrid();
 }
 
 function category(v,p){
-var h=el("div","pagehead"),big=el("div","big wob c-"+p.c,p.e),t=el("div");
-big.setAttribute("aria-hidden","true");t.append(el("h2","",p.n),el("p","",p.d));h.append(big,t);v.appendChild(h);
-var s=el("div","search"),inp=el("input","wob");inp.type="search";inp.placeholder="Cari di "+p.n;inp.setAttribute("aria-label","Cari di "+p.n);s.appendChild(inp);v.appendChild(s);
-var gr=el("div","grid"),em=el("p","empty","Belum ada aset di kategori ini.");em.hidden=true;
-function fill(){
-  var q=inp.value.trim().toLowerCase(),n=0;gr.innerHTML="";
-  items.forEach(function(i){
-    if(i.category!==p.c||(q&&(i.title+" "+i.meta).toLowerCase().indexOf(q)<0))return;
-    n++;gr.appendChild(card(i));
-  });
-  em.hidden=n>0;
-}
-inp.addEventListener("input",fill);fill();v.append(gr,em);
-var b=el("a","back","← Kembali ke beranda");b.href="#beranda";v.appendChild(b);
+  var h=el("div","pagehead"),big=el("div","big wob c-"+p.c,p.e),t=el("div");
+  big.setAttribute("aria-hidden","true");t.append(el("h2","",p.n),el("p","",p.d));h.append(big,t);v.appendChild(h);
+  var s=el("div","search"),inp=el("input","wob");inp.type="search";inp.placeholder="Cari di "+p.n;inp.setAttribute("aria-label","Cari di "+p.n);s.appendChild(inp);v.appendChild(s);
+  var gr=el("div","grid"),em=el("p","empty","Belum ada aset di kategori ini.");em.hidden=true;
+  function fill(){
+    var q=inp.value.trim().toLowerCase(),n=0;gr.innerHTML="";
+    items.forEach(function(i){
+      if(i.category!==p.c||(q&&(i.title+" "+(i.meta||"")).toLowerCase().indexOf(q)<0))return;
+      n++;gr.appendChild(card(i, false));
+    });
+    em.hidden=n>0;
+  }
+  inp.addEventListener("input",fill);fill();v.append(gr,em);
+  var b=el("a","back","← Kembali ke beranda");b.href="#beranda";v.appendChild(b);
 }
 
 function route(){
-var id=location.hash.slice(1)||"beranda",p=pages.filter(function(x){return x.id===id})[0],v=document.getElementById("view");
-if(!p)id="beranda";v.innerHTML="";nav(id);
-if(p){category(v,p);document.title=p.n+" – PIXELPOP"}else{home(v);document.title="PIXELPOP – Aset editan meme"}
-window.scrollTo(0,0);
+  stopCurrentAudio();
+  var id=location.hash.slice(1)||"beranda",p=pages.filter(function(x){return x.id===id})[0],v=document.getElementById("view");
+  if(!p)id="beranda";v.innerHTML="";nav(id);
+  if(p){category(v,p);document.title=p.n+" – PIXELPOP"}else{home(v);document.title="PIXELPOP – Aset editan meme"}
+  window.scrollTo(0,0);
 }
 
 async function loadData(){
-const { data, error } = await sb.from("assets").select("*").order("created_at", { ascending: false });
-if(error){
-  console.error("Supabase error:", error);
-  items = [];
-} else {
-  items = data || [];
-}
-route();
+  const { data, error } = await sb.from("assets").select("*").order("created_at", { ascending: false });
+  if(error){
+    console.error("Supabase error:", error);
+    items = [];
+  } else {
+    items = data || [];
+  }
+  route();
 }
 window.addEventListener("hashchange",route);
 loadData();
