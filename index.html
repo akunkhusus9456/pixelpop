@@ -118,15 +118,23 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 @media (max-width:740px){.req-layout{grid-template-columns:1fr}}
 
 .req-form{display:flex;flex-direction:column;gap:12px;background:var(--bg);padding:16px;border:3px solid var(--ink);border-radius:18px}
-.req-form input,.req-form select,.req-form textarea{width:100%;font:inherit;padding:8px 14px;background:var(--card);color:var(--ink);border:3px solid var(--ink);border-radius:14px}
-.req-form textarea{resize:vertical;min-height:84px}
+.req-form input,.req-form textarea{width:100%;font:inherit;padding:8px 14px;background:var(--card);color:var(--ink);border:3px solid var(--ink);border-radius:14px}
+.req-form textarea{resize:vertical;min-height:80px}
+
+/* Pemilih Kategori Visual dengan Gambar Ikon */
+.cat-picker{display:flex;flex-wrap:wrap;gap:8px}
+.cat-opt{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;background:var(--card);color:var(--ink);border:2px solid var(--ink);border-radius:12px;font-size:16px;box-shadow:2px 2px 0 var(--ink);transition:transform .12s,background .12s}
+.cat-opt:hover{transform:translateY(-2px)}
+.cat-opt.selected{background:var(--yel);color:#222036;font-weight:bold;transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--ink)}
+.cat-opt img,.note-tag img{width:18px;height:18px;object-fit:contain;display:inline-block}
+
 .req-submit{padding:8px 16px;background:var(--yel);color:#222036;border:3px solid var(--ink);border-radius:255px 12px 225px 12px/12px 225px 12px 255px;box-shadow:4px 4px 0 var(--ink);font-weight:bold;transition:transform .12s,background .15s}
 .req-submit:hover{background:var(--mint);transform:translateY(-2px)}
 .req-submit:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
 .req-submit:disabled{opacity:.6;cursor:not-allowed}
 
 /* Daftar Pesan / Sticky Notes */
-.req-wall{display:flex;flex-direction:column;gap:12px;max-height:340px;overflow-y:auto;padding:4px 6px 4px 2px}
+.req-wall{display:flex;flex-direction:column;gap:12px;max-height:360px;overflow-y:auto;padding:4px 6px 4px 2px}
 .note{padding:12px 14px;border:3px solid var(--ink);border-radius:16px;box-shadow:3px 3px 0 var(--ink);color:#222036}
 .note:nth-child(4n+1){background:var(--yel);transform:rotate(-.6deg)}
 .note:nth-child(4n+2){background:var(--sky);transform:rotate(.5deg)}
@@ -134,7 +142,7 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 .note:nth-child(4n+4){background:var(--pink);transform:rotate(.6deg)}
 .note-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;font-size:16px}
 .note-name{font-weight:bold}
-.note-tag{background:#FFFFFF;padding:1px 8px;border:2px solid var(--ink);border-radius:99px;font-size:14px}
+.note-tag{display:inline-flex;align-items:center;gap:5px;background:#FFFFFF;padding:2px 10px;border:2px solid var(--ink);border-radius:99px;font-size:14px}
 .note-msg{margin:0;font-size:18px;word-break:break-word}
 
 /* Section Sosial Media */
@@ -202,12 +210,12 @@ function toast(x){var e=document.getElementById("toast");e.textContent=x;e.class
 function el(tag,cls,txt){var x=document.createElement(tag);if(cls)x.className=cls;if(txt!==undefined)x.textContent=txt;return x}
 
 function renderIcon(box, p){
-  if(p.img){
+  if(p && p.img){
     var im=document.createElement("img");
-    im.src=p.img; im.alt=p.n;
-    im.onerror=function(){box.innerHTML=""; box.textContent=p.e};
+    im.src=p.img; im.alt=p.n || "";
+    im.onerror=function(){box.innerHTML=""; box.textContent=p.e || ""};
     box.appendChild(im);
-  } else {
+  } else if(p && p.e) {
     box.textContent=p.e;
   }
 }
@@ -349,6 +357,7 @@ function home(v){
     renderHomeGrid();
   }
 
+  // Section Papan Request Aset & Pesan dengan Ikon Gambar
   var reqSec=el("section","req-section wob");
   var reqHead=el("div","req-header");
   reqHead.append(
@@ -363,15 +372,23 @@ function home(v){
   var nameInp=document.createElement("input");
   nameInp.type="text";nameInp.placeholder="Nama / panggilan kamu";nameInp.maxLength=30;nameInp.required=true;
 
-  var catSel=document.createElement("select");
-  [
-    {val:"Sound Effect",txt:"🔊 Request Sound Effect"},
-    {val:"Overlays",txt:"📺 Request Overlays"},
-    {val:"Motion Background",txt:"💨 Request Motion Background"},
-    {val:"Sticker Meme",txt:"🙀 Request Sticker Meme"},
-    {val:"Pesan Semangat",txt:"❤️ Pesan Semangat / Saran"}
-  ].forEach(function(opt){
-    var o=document.createElement("option");o.value=opt.val;o.textContent=opt.txt;catSel.appendChild(o);
+  // Pemilih kategori pakai tombol ikon gambar
+  var selectedCat = pages[0].n;
+  var catPicker = el("div","cat-picker");
+  var reqCategories = pages.concat([{ n: "Pesan Semangat", e: "❤️", img: "" }]);
+
+  reqCategories.forEach(function(catObj, idx){
+    var optBtn = el("button","cat-opt" + (idx === 0 ? " selected" : ""));
+    optBtn.type = "button";
+    var icoSpan = document.createElement("span");
+    renderIcon(icoSpan, catObj);
+    optBtn.append(icoSpan, document.createTextNode(catObj.n));
+    optBtn.onclick = function(){
+      selectedCat = catObj.n;
+      catPicker.querySelectorAll(".cat-opt").forEach(function(b){ b.classList.remove("selected"); });
+      optBtn.classList.add("selected");
+    };
+    catPicker.appendChild(optBtn);
   });
 
   var msgInp=document.createElement("textarea");
@@ -381,7 +398,7 @@ function home(v){
   var subBtn=el("button","req-submit","Kirim Pesan 🚀");
   subBtn.type="submit";
 
-  form.append(nameInp, catSel, msgInp, subBtn);
+  form.append(nameInp, catPicker, msgInp, subBtn);
 
   var wall=el("div","req-wall");
   function renderWall(){
@@ -393,7 +410,15 @@ function home(v){
     requestList.forEach(function(r){
       var note=el("div","note");
       var top=el("div","note-top");
-      top.append(el("span","note-name",r.sender_name), el("span","note-tag",r.category));
+      var tagBadge=el("span","note-tag");
+      var matchedCat=reqCategories.find(function(c){ return c.n === r.category; });
+      if(matchedCat){
+        var tagIco=document.createElement("span");
+        renderIcon(tagIco, matchedCat);
+        tagBadge.appendChild(tagIco);
+      }
+      tagBadge.appendChild(document.createTextNode(r.category));
+      top.append(el("span","note-name",r.sender_name), tagBadge);
       note.append(top, el("p","note-msg",r.message));
       wall.appendChild(note);
     });
@@ -408,7 +433,7 @@ function home(v){
       return;
     }
     var sName=nameInp.value.trim();
-    var sCat=catSel.value;
+    var sCat=selectedCat;
     var sMsg=msgInp.value.trim();
     if(!sName || !sMsg) return;
 
