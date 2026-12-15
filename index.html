@@ -48,14 +48,10 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 
 .tag{margin:0 auto 20px;max-width:36ch;font-size:24px;text-align:center}
 
-/* Global Search & Filter Tags di Beranda */
+/* Global Search Bar di Beranda */
 .home-search{max-width:540px;margin:0 auto 32px;text-align:center}
 .home-search input{width:100%;font:inherit;padding:10px 18px;background:var(--card);color:var(--ink);box-shadow:4px 4px 0 var(--ink);transition:transform .15s}
 .home-search input:focus{transform:translateY(-2px)}
-.quick-tags{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
-.qtag{background:var(--card);border:2px solid var(--ink);border-radius:99px;padding:2px 12px;font-size:16px;box-shadow:2px 2px 0 var(--ink);transition:transform .12s,background .12s}
-.qtag:hover{background:var(--yel);color:#222036;transform:translateY(-2px)}
-.qtag.active{background:var(--pink);color:#222036}
 
 .pagehead{display:flex;align-items:center;gap:16px;margin-bottom:18px}
 .pagehead .big{font-size:48px;width:84px;height:84px;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:4px 4px 0 var(--ink);transform:rotate(-3deg)}
@@ -111,6 +107,26 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 .dl:hover{background:var(--mint)}
 .dl:active{transform:translate(2px,2px)}
 
+/* Section Sosial Media & Support QRIS */
+.connect-box{margin-top:48px;background:var(--card);padding:24px 20px;text-align:center;box-shadow:6px 6px 0 var(--ink);transform:rotate(-.4deg)}
+.connect-box h2{font-family:"Gochi Hand","Patrick Hand",cursive;font-weight:400;font-size:32px;margin:0 0 6px}
+.connect-box p{margin:0 auto 18px;max-width:44ch;color:var(--muted)}
+.social-links{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.soc-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 18px;text-decoration:none;color:#222036;border:3px solid var(--ink);border-radius:255px 14px 225px 14px/14px 225px 14px 255px;box-shadow:4px 4px 0 var(--ink);transition:transform .15s,box-shadow .15s}
+.soc-btn:hover{transform:translateY(-3px);box-shadow:6px 6px 0 var(--ink)}
+.soc-btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.s-yt{background:var(--pink)}.s-tt{background:var(--sky)}.s-ig{background:var(--mint)}.s-qris{background:var(--yel);font-weight:bold}
+
+/* Pop-up Modal QRIS */
+.modal-bg{position:fixed;inset:0;background:rgba(34,32,54,.65);display:none;align-items:center;justify-content:center;padding:20px;z-index:50;backdrop-filter:blur(2px)}
+.modal-bg.open{display:flex}
+.modal-card{background:var(--card);color:var(--ink);max-width:340px;width:100%;padding:22px;text-align:center;box-shadow:8px 8px 0 var(--ink);position:relative;animation:popIn .2s cubic-bezier(.34,1.56,.64,1)}
+@keyframes popIn{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-card h3{font-family:"Gochi Hand","Patrick Hand",cursive;font-weight:400;font-size:30px;margin:0 0 6px}
+.qris-frame{background:#FFFFFF;padding:12px;border:3px solid var(--ink);border-radius:16px;margin:14px auto;max-width:240px}
+.qris-frame img{width:100%;height:auto;display:block;border-radius:8px}
+.close-modal{margin-top:10px;padding:6px 20px;background:var(--pink);color:#222036;border:3px solid var(--ink);border-radius:255px 12px 225px 12px/12px 225px 12px 255px;box-shadow:3px 3px 0 var(--ink)}
+
 .empty{text-align:center;padding:30px 0;font-size:22px}
 .back{display:inline-block;margin-top:34px;color:var(--ink)}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);background:var(--ink);color:var(--bg);padding:10px 20px;border-radius:14px;opacity:0;pointer-events:none;transition:.25s;max-width:90vw;text-align:center;z-index:10}
@@ -136,12 +152,34 @@ footer{text-align:center;margin-top:44px;color:var(--muted);font-size:17px}
 <main id="view"></main>
 <footer>Semua aset gratis dipakai untuk kebutuhan editing dan konten.</footer>
 </div>
+
+<!-- Modal Pop-up QRIS -->
+<div class="modal-bg" id="qrisModal" role="dialog" aria-modal="true" aria-labelledby="qrisTitle">
+  <div class="modal-card wob">
+    <h3 id="qrisTitle">Traktir Kopi ☕</h3>
+    <p style="margin:0;font-size:17px;color:var(--muted)">Scan QRIS di bawah buat dukung PIXELPOP terus update aset gratis!</p>
+    <div class="qris-frame">
+      <!-- Ganti src="qris.png" dengan nama file gambar QRIS kamu -->
+      <img src="qris.png" alt="Kode QRIS Support PIXELPOP" onerror="this.src='https://placehold.co/300x300/FFD84D/222036?text=Pasang+Gambar+QRIS'">
+    </div>
+    <p style="margin:0 0 8px;font-size:16px">Terima kasih orang baik! ❤️</p>
+    <button type="button" class="close-modal" id="closeQris">Tutup</button>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status"></div>
 
 <script>
 const SUPABASE_URL = "https://jcxpdndkircgtccqowrn.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpjeHBkbmRraXJjZ3RjY3Fvd3JuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyNTA3NTUsImV4cCI6MjExMjgyNjc1NX0.JV18NYMnGbItwBzRYGhYTxYIFYg_v8kAL1Ns2xUIOac";
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// Ganti link sosial media kamu di sini
+const SOCIAL_LINKS = [
+  { name: "YouTube", icon: "📺", url: "https://youtube.com/@usernamekamu", cls: "s-yt" },
+  { name: "TikTok", icon: "🎵", url: "https://tiktok.com/@usernamekamu", cls: "s-tt" },
+  { name: "Instagram", icon: "📸", url: "https://instagram.com/usernamekamu", cls: "s-ig" }
+];
 
 var pages=[
 {id:"sound-effect",c:"sfx",n:"Sound Effect",e:"🔊",d:"Suara kaget, sedih, dan lucu. Tekan ▶ buat dengar dulu."},
@@ -264,32 +302,13 @@ function home(v){
 
   v.appendChild(el("p","tag","Aset editan buat video meme. Pilih kategori, dengar, download."));
 
-  // Global Search Bar + Quick Tags
+  // Global Search Bar saja (tanpa quick tags)
   var sBox=el("div","home-search");
   var inp=el("input","wob");
   inp.type="search";
-  inp.placeholder="🔍 Cari semua aset meme (contoh: laugh, explosion, among us)...";
+  inp.placeholder="🔍 Cari semua aset meme...";
   inp.setAttribute("aria-label","Cari semua aset meme");
   sBox.appendChild(inp);
-
-  var qWrap=el("div","quick-tags");
-  ["Laugh","Shock","Explosion","Meme","Among Us"].forEach(function(tag){
-    var btn=el("button","qtag","#"+tag);
-    btn.type="button";
-    btn.onclick=function(){
-      if(inp.value.toLowerCase()===tag.toLowerCase()){
-        inp.value="";
-        btn.classList.remove("active");
-      } else {
-        document.querySelectorAll(".qtag").forEach(function(b){b.classList.remove("active")});
-        inp.value=tag;
-        btn.classList.add("active");
-      }
-      renderHomeGrid();
-    };
-    qWrap.appendChild(btn);
-  });
-  sBox.appendChild(qWrap);
   v.appendChild(sBox);
 
   // Kategori Cards
@@ -310,36 +329,55 @@ function home(v){
 
   if(!items.length){
     v.appendChild(el("p","empty","Belum ada aset yang diunggah. Tambahkan lewat Panel Admin!"));
-    return;
-  }
+  } else {
+    var gr=el("div","grid");
+    var em=el("p","empty","Aset yang kamu cari tidak ditemukan 😅");
+    em.hidden=true;
+    v.append(gr,em);
 
-  var gr=el("div","grid");
-  var em=el("p","empty","Aset yang kamu cari tidak ditemukan 😅");
-  em.hidden=true;
-  v.append(gr,em);
-
-  function renderHomeGrid(){
-    var q=inp.value.trim().toLowerCase();
-    gr.innerHTML="";
-    if(q){
-      subTitle.textContent='Hasil pencarian "'+inp.value.trim()+'"';
-      var filtered=items.filter(function(i){
-        return (i.title+" "+(i.meta||"")+" "+i.category).toLowerCase().indexOf(q)>=0;
-      });
-      filtered.forEach(function(i){gr.appendChild(card(i, false))});
-      em.hidden=filtered.length>0;
-    } else {
-      subTitle.textContent="Baru ditambah";
-      items.slice(0,8).forEach(function(i, idx){gr.appendChild(card(i, idx<3))});
-      em.hidden=true;
+    function renderHomeGrid(){
+      var q=inp.value.trim().toLowerCase();
+      gr.innerHTML="";
+      if(q){
+        subTitle.textContent='Hasil pencarian "'+inp.value.trim()+'"';
+        var filtered=items.filter(function(i){
+          return (i.title+" "+(i.meta||"")+" "+i.category).toLowerCase().indexOf(q)>=0;
+        });
+        filtered.forEach(function(i){gr.appendChild(card(i, false))});
+        em.hidden=filtered.length>0;
+      } else {
+        subTitle.textContent="Baru ditambah";
+        items.slice(0,8).forEach(function(i, idx){gr.appendChild(card(i, idx<3))});
+        em.hidden=true;
+      }
     }
+
+    inp.addEventListener("input", renderHomeGrid);
+    renderHomeGrid();
   }
 
-  inp.addEventListener("input",function(){
-    document.querySelectorAll(".qtag").forEach(function(b){b.classList.remove("active")});
-    renderHomeGrid();
+  // Kotak Sosial Media & Support QRIS
+  var cBox=el("section","connect-box wob");
+  cBox.append(
+    el("h2","","Ikuti & Dukung PIXELPOP ✨"),
+    el("p","","Punya request aset meme baru atau mau traktir kopi biar server tetap jalan? Mampir ke sosmed atau scan QRIS di bawah!")
+  );
+  var sWrap=el("div","social-links");
+  SOCIAL_LINKS.forEach(function(s){
+    var a=el("a","soc-btn "+s.cls, s.icon+" "+s.name);
+    a.href=s.url;
+    a.target="_blank";
+    a.rel="noopener";
+    sWrap.appendChild(a);
   });
-  renderHomeGrid();
+  var qBtn=el("button","soc-btn s-qris","☕ Support via QRIS");
+  qBtn.type="button";
+  qBtn.onclick=function(){
+    document.getElementById("qrisModal").classList.add("open");
+  };
+  sWrap.appendChild(qBtn);
+  cBox.appendChild(sWrap);
+  v.appendChild(cBox);
 }
 
 function category(v,p){
@@ -366,6 +404,11 @@ function route(){
   if(p){category(v,p);document.title=p.n+" – PIXELPOP"}else{home(v);document.title="PIXELPOP – Aset editan meme"}
   window.scrollTo(0,0);
 }
+
+// Event tutup modal QRIS
+var qModal=document.getElementById("qrisModal");
+document.getElementById("closeQris").onclick=function(){qModal.classList.remove("open")};
+qModal.onclick=function(e){if(e.target===qModal)qModal.classList.remove("open")};
 
 async function loadData(){
   const { data, error } = await sb.from("assets").select("*").order("created_at", { ascending: false });
