@@ -86,6 +86,14 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 .thumb img,.thumb video{width:100%;height:100%;object-fit:cover}
 .c-sfx{background:var(--yel)}.c-overlay{background:var(--sky)}.c-motion{background:var(--mint)}.c-sticker{background:var(--pink)}
 
+/* Popup preview stiker (rasio asli) */
+.thumb.zoomable{cursor:zoom-in}
+.pop{padding:12px;border:3px solid var(--ink);border-radius:16px;background:var(--card);color:var(--ink);max-width:92vw;box-shadow:6px 6px 0 var(--ink)}
+.pop::backdrop{background:rgba(20,18,35,.75)}
+.pop img,.pop video{display:block;margin:0 auto;width:auto;height:auto;max-width:100%;max-height:75vh}
+.pop button{display:block;margin:0 0 10px auto;font:inherit;padding:4px 14px;background:var(--yel);color:#222036;border:3px solid var(--ink);border-radius:12px;cursor:pointer}
+
+
 .play{width:62px;height:62px;border-radius:50%;background:var(--card);border:3px solid var(--ink);font-size:26px;box-shadow:3px 3px 0 var(--ink);color:#222036;z-index:2;transition:transform .15s,background .15s}
 .play:hover{transform:scale(1.08)}
 .play:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
@@ -159,27 +167,6 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 footer{text-align:center;margin-top:36px;color:var(--muted);font-size:17px}
 @media (max-width:680px){.doodles{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-
-/* Popup variasi Sticker Meme */
-.sticker-thumb-trigger{cursor:pointer}
-.sticker-thumb-trigger:focus-visible{outline:4px dashed var(--pink);outline-offset:5px}
-.sticker-modal{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(25,23,39,.72);backdrop-filter:blur(4px)}
-.sticker-modal.open{display:flex}
-.sticker-modal-panel{width:min(820px,100%);max-height:min(88vh,850px);overflow:auto;position:relative;background:var(--bg);color:var(--ink);border:4px solid var(--ink);border-radius:24px 12px 28px 14px;box-shadow:9px 9px 0 var(--ink);padding:22px}
-.sticker-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px}
-.sticker-modal-title{font-family:"Gochi Hand","Patrick Hand",cursive;font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0}
-.sticker-modal-sub{color:var(--muted);margin:4px 0 0;font-size:17px}
-.sticker-modal-close{flex:none;width:42px;height:42px;border:3px solid var(--ink);background:var(--pink);border-radius:13px;font-size:25px;line-height:1;box-shadow:3px 3px 0 var(--ink)}
-.sticker-variant-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px}
-.sticker-variant{min-width:0;background:var(--card);border:3px solid var(--ink);padding:10px;box-shadow:4px 4px 0 var(--ink);border-radius:15px}
-.sticker-variant-preview{min-height:90px;max-height:260px;display:flex;align-items:center;justify-content:center;background:var(--grid);border:2px dashed var(--ink);border-radius:10px;overflow:hidden;padding:8px}
-.sticker-variant-preview img,.sticker-variant-preview video{display:block;width:auto;height:auto;max-width:100%;max-height:240px;object-fit:contain}
-.sticker-variant-name{font-size:19px;margin:9px 0 2px}
-.sticker-variant-ratio{font-size:15px;color:var(--muted);margin:0 0 8px}
-.sticker-variant .dl{font-size:17px}
-.sticker-modal-empty{padding:24px;text-align:center;color:var(--muted)}
-@media(max-width:520px){.sticker-modal{padding:10px}.sticker-modal-panel{padding:15px;max-height:92vh}.sticker-variant-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.sticker-variant-preview{max-height:190px}.sticker-variant-preview img,.sticker-variant-preview video{max-height:170px}.sticker-variant{padding:7px}}
-
 </style>
 </head>
 <body>
@@ -199,12 +186,6 @@ footer{text-align:center;margin-top:36px;color:var(--muted);font-size:17px}
 <footer>Semua aset gratis dipakai untuk kebutuhan editing dan konten.</footer>
 </div>
 <div class="toast" id="toast" role="status"></div>
-<div class="sticker-modal" id="stickerModal" aria-hidden="true">
-  <section class="sticker-modal-panel" role="dialog" aria-modal="true" aria-labelledby="stickerModalTitle">
-    <div class="sticker-modal-head"><div><h2 class="sticker-modal-title" id="stickerModalTitle">Variasi Sticker</h2><p class="sticker-modal-sub" id="stickerModalSub">Pilih variasi yang ingin kamu download.</p></div><button class="sticker-modal-close" id="stickerModalClose" type="button" aria-label="Tutup popup">×</button></div>
-    <div class="sticker-variant-grid" id="stickerVariantGrid"></div>
-  </section>
-</div>
 
 <script>
 const SUPABASE_URL = "https://jcxpdndkircgtccqowrn.supabase.co";
@@ -280,129 +261,30 @@ function getDownloadUrl(url, title){
   return url;
 }
 
-
-function stickerRatioLabel(width, height){
-  if(!width || !height) return "Rasio tidak diketahui";
-  var ratio = width / height;
-  var known = [
-    {value:1, label:"1:1"},
-    {value:9/16, label:"9:16"},
-    {value:16/9, label:"16:9"},
-    {value:4/5, label:"4:5"},
-    {value:5/4, label:"5:4"},
-    {value:3/4, label:"3:4"},
-    {value:4/3, label:"4:3"}
-  ];
-  var match = known.find(function(x){ return Math.abs(ratio-x.value) < 0.035; });
-  return match ? match.label : width + ":" + height;
-}
-
-function stickerMedia(item, container, showRatio){
-  var isVideo = item.file_url && /\.(mp4|webm|mov)(\?|$)/i.test(item.file_url);
-  var media = document.createElement(isVideo ? "video" : "img");
-  media.src = item.file_url || "";
-  if(isVideo){
-    media.muted = true;
-    media.loop = true;
-    media.autoplay = true;
-    media.playsInline = true;
-    media.controls = true;
-    media.onloadedmetadata = function(){
-      if(media.videoWidth && media.videoHeight){
-        media.style.aspectRatio = media.videoWidth + " / " + media.videoHeight;
-        media.style.width = "auto";
-        media.style.height = "auto";
-      }
-      if(showRatio) showRatio.textContent = "Rasio asli " + stickerRatioLabel(media.videoWidth, media.videoHeight) + " · " + media.videoWidth + "×" + media.videoHeight + " px";
-    };
+function openPreview(media, title){
+  var d=el("dialog","pop"), close=el("button","","✕ Tutup"), m;
+  d.setAttribute("aria-label",title);
+  if(media.tagName==="VIDEO"){
+    m=document.createElement("video");
+    m.controls=true;m.muted=false;m.volume=1;m.autoplay=true;m.loop=true;m.playsInline=true;
   } else {
-    media.alt = item.title || "Sticker meme";
-    media.loading = "lazy";
-    media.onload = function(){
-      if(media.naturalWidth && media.naturalHeight){
-        media.style.aspectRatio = media.naturalWidth + " / " + media.naturalHeight;
-        media.style.width = "auto";
-        media.style.height = "auto";
-      }
-      if(showRatio) showRatio.textContent = "Rasio asli " + stickerRatioLabel(media.naturalWidth, media.naturalHeight) + " · " + media.naturalWidth + "×" + media.naturalHeight + " px";
-    };
+    m=document.createElement("img");m.alt=title;
   }
-  container.appendChild(media);
+  m.src=media.src;
+  close.onclick=function(){d.close()};
+  d.onclick=function(e){if(e.target===d)d.close()};
+  var shut=function(){d.close()};
+  window.addEventListener("hashchange",shut);
+  d.onclose=function(){
+    if(m.pause)m.pause();
+    window.removeEventListener("hashchange",shut);
+    d.remove();
+  };
+  d.append(close,m);
+  document.body.appendChild(d);
+  d.showModal();
+  if(m.play)m.play().catch(function(){toast("Tekan ▶ untuk memutar.")});
 }
-
-var currentStickerAudio = null;
-
-function playStickerSound(item){
-  var soundUrl = item && (item.sound_url || item.audio_url || item.sticker_sound_url);
-  if(currentStickerAudio){
-    currentStickerAudio.pause();
-    currentStickerAudio.currentTime = 0;
-    currentStickerAudio = null;
-  }
-  if(!soundUrl) return;
-  currentStickerAudio = new Audio(soundUrl);
-  currentStickerAudio.volume = 0.8;
-  currentStickerAudio.play().catch(function(){
-    toast("Suara sticker tidak dapat diputar. Periksa file audio atau koneksi.");
-  });
-}
-
-function closeStickerModal(){
-  if(currentStickerAudio){
-    currentStickerAudio.pause();
-    currentStickerAudio.currentTime = 0;
-    currentStickerAudio = null;
-  }
-  var modal = document.getElementById("stickerModal");
-  if(!modal) return;
-  modal.classList.remove("open");
-  modal.setAttribute("aria-hidden","true");
-  document.body.style.overflow = "";
-  document.getElementById("stickerVariantGrid").innerHTML = "";
-}
-
-function openStickerModal(item){
-  playStickerSound(item);
-  var modal = document.getElementById("stickerModal");
-  var title = document.getElementById("stickerModalTitle");
-  var sub = document.getElementById("stickerModalSub");
-  var grid = document.getElementById("stickerVariantGrid");
-  var variants = items.filter(function(x){
-    return x.category === "sticker" && x.title === item.title;
-  });
-
-  title.textContent = item.title || "Sticker Meme";
-  sub.textContent = variants.length + " variasi tersedia. Pilih file yang ingin kamu download.";
-  grid.innerHTML = "";
-
-  variants.forEach(function(variant, index){
-    var box = el("article","sticker-variant");
-    var preview = el("div","sticker-variant-preview");
-    var ratio = el("p","sticker-variant-ratio","Mendeteksi rasio...");
-    stickerMedia(variant, preview, ratio);
-    var variantTitle = el("h3","sticker-variant-name",variant.meta || ("Variasi " + (index+1)));
-    var download = el("a","dl wob","Download");
-    download.href = getDownloadUrl(variant.file_url, variant.title);
-    download.target = "_blank";
-    download.rel = "noopener";
-    box.append(preview, variantTitle, ratio, download);
-    grid.appendChild(box);
-  });
-
-  if(!variants.length) grid.appendChild(el("p","sticker-modal-empty","Belum ada variasi untuk sticker ini."));
-  modal.classList.add("open");
-  modal.setAttribute("aria-hidden","false");
-  document.body.style.overflow = "hidden";
-  document.getElementById("stickerModalClose").focus();
-}
-
-document.getElementById("stickerModalClose").addEventListener("click",closeStickerModal);
-document.getElementById("stickerModal").addEventListener("click",function(e){
-  if(e.target === this) closeStickerModal();
-});
-document.addEventListener("keydown",function(e){
-  if(e.key === "Escape") closeStickerModal();
-});
 
 function card(it, isNew){
   var d=el("article","card wob"),th=el("div","thumb c-"+it.category);
@@ -428,16 +310,14 @@ function card(it, isNew){
     var pg=pages.find(function(x){return x.c===it.category});
     th.textContent=it.emoji || (pg ? pg.e : "📦");
   }
-  if(it.category === "sticker"){
-    th.classList.add("sticker-thumb-trigger");
+  var media=th.querySelector("img,video");
+  if(it.category==="sticker" && media){
+    th.classList.add("zoomable");
+    th.tabIndex=0;
     th.setAttribute("role","button");
-    th.setAttribute("tabindex","0");
-    th.setAttribute("aria-label","Lihat semua variasi sticker "+it.title);
-    th.title = "Klik untuk melihat semua variasi sticker";
-    th.onclick=function(){openStickerModal(it)};
-    th.onkeydown=function(e){
-      if(e.key === "Enter" || e.key === " "){e.preventDefault();openStickerModal(it)}
-    };
+    th.setAttribute("aria-label","Lihat "+it.title);
+    th.onclick=function(){openPreview(media, it.title)};
+    th.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();openPreview(media, it.title)}};
   }
   var b=el("a","dl wob","Download");
   b.href=getDownloadUrl(it.file_url, it.title);
