@@ -86,13 +86,13 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 .thumb img,.thumb video{width:100%;height:100%;object-fit:cover}
 .c-sfx{background:var(--yel)}.c-overlay{background:var(--sky)}.c-motion{background:var(--mint)}.c-sticker{background:var(--pink)}
 
-/* Preview Sticker Meme: tampil utuh, tidak terpotong */
-.thumb.c-sticker{height:auto;aspect-ratio:1/1;border-radius:14px;background:repeating-conic-gradient(#e6e6ec 0 25%,#fff 0 50%) 50%/20px 20px}
-.thumb.c-sticker img,.thumb.c-sticker video{position:absolute;inset:0;object-fit:contain}
+/* Popup preview stiker (rasio asli) */
+.thumb.zoomable{cursor:zoom-in}
+.pop{padding:12px;border:3px solid var(--ink);border-radius:16px;background:var(--card);color:var(--ink);max-width:92vw;box-shadow:6px 6px 0 var(--ink)}
+.pop::backdrop{background:rgba(20,18,35,.75)}
+.pop img,.pop video{display:block;margin:0 auto;width:auto;height:auto;max-width:100%;max-height:75vh}
+.pop button{display:block;margin:0 0 10px auto;font:inherit;padding:4px 14px;background:var(--yel);color:#222036;border:3px solid var(--ink);border-radius:12px;cursor:pointer}
 
-/* Tombol Download sejajar */
-article.card{display:flex;flex-direction:column}
-article.card .dl{margin-top:auto}
 
 .play{width:62px;height:62px;border-radius:50%;background:var(--card);border:3px solid var(--ink);font-size:26px;box-shadow:3px 3px 0 var(--ink);color:#222036;z-index:2;transition:transform .15s,background .15s}
 .play:hover{transform:scale(1.08)}
@@ -261,6 +261,30 @@ function getDownloadUrl(url, title){
   return url;
 }
 
+function openPreview(media, title){
+  var d=el("dialog","pop"), close=el("button","","✕ Tutup"), m;
+  d.setAttribute("aria-label",title);
+  if(media.tagName==="VIDEO"){
+    m=document.createElement("video");
+    m.controls=true;m.autoplay=true;m.loop=true;m.playsInline=true;
+  } else {
+    m=document.createElement("img");m.alt=title;
+  }
+  m.src=media.src;
+  close.onclick=function(){d.close()};
+  d.onclick=function(e){if(e.target===d)d.close()};
+  var shut=function(){d.close()};
+  window.addEventListener("hashchange",shut);
+  d.onclose=function(){
+    if(m.pause)m.pause();
+    window.removeEventListener("hashchange",shut);
+    d.remove();
+  };
+  d.append(close,m);
+  document.body.appendChild(d);
+  d.showModal();
+}
+
 function card(it, isNew){
   var d=el("article","card wob"),th=el("div","thumb c-"+it.category);
   if(isNew) d.appendChild(el("span","badge","🔥 BARU"));
@@ -284,6 +308,15 @@ function card(it, isNew){
   } else {
     var pg=pages.find(function(x){return x.c===it.category});
     th.textContent=it.emoji || (pg ? pg.e : "📦");
+  }
+  var media=th.querySelector("img,video");
+  if(it.category==="sticker" && media){
+    th.classList.add("zoomable");
+    th.tabIndex=0;
+    th.setAttribute("role","button");
+    th.setAttribute("aria-label","Lihat "+it.title);
+    th.onclick=function(){openPreview(media, it.title)};
+    th.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();openPreview(media, it.title)}};
   }
   var b=el("a","dl wob","Download");
   b.href=getDownloadUrl(it.file_url, it.title);
