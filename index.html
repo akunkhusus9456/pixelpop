@@ -86,6 +86,14 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 .thumb img,.thumb video{width:100%;height:100%;object-fit:cover}
 .c-sfx{background:var(--yel)}.c-overlay{background:var(--sky)}.c-motion{background:var(--mint)}.c-sticker{background:var(--pink)}
 
+/* Preview Sticker Meme: tampil utuh, tidak terpotong */
+.thumb.c-sticker{height:auto;aspect-ratio:1/1;border-radius:14px;background:repeating-conic-gradient(#e6e6ec 0 25%,#fff 0 50%) 50%/20px 20px}
+.thumb.c-sticker img,.thumb.c-sticker video{position:absolute;inset:0;object-fit:contain}
+
+/* Tombol Download sejajar */
+article.card{display:flex;flex-direction:column}
+article.card .dl{margin-top:auto}
+
 .play{width:62px;height:62px;border-radius:50%;background:var(--card);border:3px solid var(--ink);font-size:26px;box-shadow:3px 3px 0 var(--ink);color:#222036;z-index:2;transition:transform .15s,background .15s}
 .play:hover{transform:scale(1.08)}
 .play:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
