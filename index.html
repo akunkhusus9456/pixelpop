@@ -266,7 +266,7 @@ function openPreview(media, title){
   d.setAttribute("aria-label",title);
   if(media.tagName==="VIDEO"){
     m=document.createElement("video");
-    m.controls=true;m.autoplay=true;m.loop=true;m.playsInline=true;
+    m.controls=true;m.muted=false;m.volume=1;m.autoplay=true;m.loop=true;m.playsInline=true;
   } else {
     m=document.createElement("img");m.alt=title;
   }
@@ -283,6 +283,7 @@ function openPreview(media, title){
   d.append(close,m);
   document.body.appendChild(d);
   d.showModal();
+  if(m.play)m.play().catch(function(){toast("Tekan ▶ untuk memutar.")});
 }
 
 function card(it, isNew){
