@@ -86,9 +86,10 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 .thumb img,.thumb video{width:100%;height:100%;object-fit:cover}
 .c-sfx{background:var(--yel)}.c-overlay{background:var(--sky)}.c-motion{background:var(--mint)}.c-sticker{background:var(--pink)}
 
-/* Popup preview stiker (rasio asli) */
+/* Popup preview stiker & motion (rasio asli) */
 .thumb.zoomable{cursor:zoom-in}
 .pop{padding:12px;border:3px solid var(--ink);border-radius:16px;background:var(--card);color:var(--ink);max-width:92vw;box-shadow:6px 6px 0 var(--ink)}
+.pop p{margin:10px 0 0;text-align:center}
 .pop::backdrop{background:rgba(20,18,35,.75)}
 .pop img,.pop video{display:block;margin:0 auto;width:auto;height:auto;max-width:100%;max-height:75vh}
 .pop button{display:block;margin:0 0 10px auto;font:inherit;padding:4px 14px;background:var(--yel);color:#222036;border:3px solid var(--ink);border-radius:12px;cursor:pointer}
@@ -270,6 +271,10 @@ function openPreview(media, title){
   } else {
     m=document.createElement("img");m.alt=title;
   }
+  var size=el("p","","");
+  m.addEventListener(m.tagName==="VIDEO"?"loadedmetadata":"load",function(){
+    size.textContent="Ukuran asli: "+(m.videoWidth||m.naturalWidth)+" × "+(m.videoHeight||m.naturalHeight)+" px";
+  });
   m.src=media.src;
   close.onclick=function(){d.close()};
   d.onclick=function(e){if(e.target===d)d.close()};
@@ -280,7 +285,7 @@ function openPreview(media, title){
     window.removeEventListener("hashchange",shut);
     d.remove();
   };
-  d.append(close,m);
+  d.append(close,m,size);
   document.body.appendChild(d);
   d.showModal();
   if(m.play)m.play().catch(function(){toast("Tekan ▶ untuk memutar.")});
@@ -311,7 +316,7 @@ function card(it, isNew){
     th.textContent=it.emoji || (pg ? pg.e : "📦");
   }
   var media=th.querySelector("img,video");
-  if(it.category==="sticker" && media){
+  if((it.category==="sticker" || it.category==="motion") && media){
     th.classList.add("zoomable");
     th.tabIndex=0;
     th.setAttribute("role","button");
