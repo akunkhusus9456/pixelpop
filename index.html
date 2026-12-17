@@ -101,6 +101,14 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 .play.playing{background:var(--pink);animation:pulsePlay 1s infinite}
 @keyframes pulsePlay{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
 
+/* Daftar ringkas Sound Effect */
+.sfx-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:14px}
+.row{display:flex;align-items:center;gap:12px;padding:8px 12px;background:var(--card);box-shadow:4px 4px 0 var(--ink)}
+.row .play{flex:none;width:44px;height:44px;font-size:18px;background:var(--yel)}
+.row h3{flex:1;min-width:0;margin:0;font-size:20px;font-weight:400;line-height:1.2;overflow-wrap:anywhere}
+.row .dl{flex:none;width:44px;padding:6px 0}
+.row.is-playing{background:var(--pink);color:#222036}
+
 /* Audio Waveform Visualizer */
 .wave{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:5px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:1}
 .thumb.is-playing .wave{opacity:.35}
@@ -332,6 +340,18 @@ function card(it, isNew){
   return d;
 }
 
+function row(it){
+  var d=el("article","row wob"), p=el("button","play","▶"), b=el("a","dl wob","⬇");
+  p.setAttribute("aria-label","Putar "+it.title);
+  p.onclick=function(){toggleAudio(it.file_url, p, d)};
+  b.href=getDownloadUrl(it.file_url, it.title);
+  b.target="_blank";
+  b.rel="noopener";
+  b.setAttribute("aria-label","Download "+it.title);
+  d.append(p,el("h3","",it.title),b);
+  return d;
+}
+
 function count(c){return items.filter(function(i){return i.category===c}).length}
 
 function nav(cur){
@@ -395,7 +415,7 @@ function home(v){
         em.hidden=filtered.length>0;
       } else {
         subTitle.textContent="Baru ditambah";
-        items.slice(0,8).forEach(function(i, idx){gr.appendChild(card(i, idx<3))});
+        items.slice(0,4).forEach(function(i, idx){gr.appendChild(card(i, idx<3))});
         em.hidden=true;
       }
     }
@@ -531,12 +551,12 @@ function category(v,p){
   renderIcon(big, p);
   t.append(el("h2","",p.n),el("p","",p.d));h.append(big,t);v.appendChild(h);
   var s=el("div","search"),inp=el("input","wob");inp.type="search";inp.placeholder="Cari di "+p.n;inp.setAttribute("aria-label","Cari di "+p.n);s.appendChild(inp);v.appendChild(s);
-  var gr=el("div","grid"),em=el("p","empty","Belum ada aset di kategori ini.");em.hidden=true;
+  var gr=el("div",p.c==="sfx"?"sfx-list":"grid"),em=el("p","empty","Belum ada aset di kategori ini.");em.hidden=true;
   function fill(){
     var q=inp.value.trim().toLowerCase(),n=0;gr.innerHTML="";
     items.forEach(function(i){
       if(i.category!==p.c||(q&&(i.title+" "+(i.meta||"")).toLowerCase().indexOf(q)<0))return;
-      n++;gr.appendChild(card(i, false));
+      n++;gr.appendChild(p.c==="sfx"?row(i):card(i, false));
     });
     em.hidden=n>0;
   }
