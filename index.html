@@ -125,7 +125,13 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 .vinyl{position:absolute;width:106px;height:106px;border-radius:50%;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);background:conic-gradient(transparent 0 18%,rgba(255,255,255,.2) 25%,transparent 32% 68%,rgba(255,255,255,.2) 75%,transparent 82%),radial-gradient(circle,#FF8FB1 0 29%,#222036 30% 47%,#33314f 48% 50%,#222036 51% 66%,#33314f 67% 69%,#222036 70%)}
 .thumb.is-playing .vinyl{animation:vinylSpin 2.4s linear infinite}
 @keyframes vinylSpin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.thumb.is-playing .vinyl{animation:none}}
+/* Piringan mini di daftar memanjang */
+.row.is-playing .vinyl{animation:vinylSpin 2.4s linear infinite}
+.row .vdisc{position:relative;flex:none;width:60px;height:60px}
+.row .vdisc .vinyl{width:60px;height:60px;border-width:2px;box-shadow:2px 2px 0 var(--ink)}
+.row .vdisc .play{position:absolute;inset:0;margin:0;width:100%;height:100%;background:transparent;border:0;box-shadow:none;font-size:18px;color:#222036}
+.row .vdisc .play.playing{background:transparent;animation:none}
+@media (prefers-reduced-motion:reduce){.thumb.is-playing .vinyl,.row.is-playing .vinyl{animation:none}}
 
 .card h3{margin:0;font-size:21px;font-weight:400}
 .meta{color:var(--muted);font-size:16px;margin:0 0 10px}
@@ -360,7 +366,14 @@ function row(it){
   b.target="_blank";
   b.rel="noopener";
   b.setAttribute("aria-label","Download "+it.title);
-  d.append(p,el("h3","",it.title),b);
+  if(it.category==="music"){
+    var vd=el("div","vdisc"),vn=el("div","vinyl");
+    vn.setAttribute("aria-hidden","true");
+    vd.append(vn,p);
+    d.append(vd,el("h3","",it.title),b);
+  }else{
+    d.append(p,el("h3","",it.title),b);
+  }
   return d;
 }
 
@@ -563,12 +576,12 @@ function category(v,p){
   renderIcon(big, p);
   t.append(el("h2","",p.n),el("p","",p.d));h.append(big,t);v.appendChild(h);
   var s=el("div","search"),inp=el("input","wob");inp.type="search";inp.placeholder="Cari di "+p.n;inp.setAttribute("aria-label","Cari di "+p.n);s.appendChild(inp);v.appendChild(s);
-  var gr=el("div",p.c==="sfx"?"sfx-list":"grid"),em=el("p","empty","Belum ada aset di kategori ini.");em.hidden=true;
+  var gr=el("div",(p.c==="sfx"||p.c==="music")?"sfx-list":"grid"),em=el("p","empty","Belum ada aset di kategori ini.");em.hidden=true;
   function fill(){
     var q=inp.value.trim().toLowerCase(),n=0;gr.innerHTML="";
     items.forEach(function(i){
       if(i.category!==p.c||(q&&(i.title+" "+(i.meta||"")).toLowerCase().indexOf(q)<0))return;
-      n++;gr.appendChild(p.c==="sfx"?row(i):card(i, false));
+      n++;gr.appendChild((p.c==="sfx"||p.c==="music")?row(i):card(i, false));
     });
     em.hidden=n>0;
   }
