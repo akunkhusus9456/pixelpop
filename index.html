@@ -14,7 +14,7 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 :root[data-theme="dark"]{--bg:#1E1D2B;--grid:#2A2940;--ink:#F2EFE6;--card:#2B2A3F;--muted:#B5B2C8}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
-body{margin:0;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;color:var(--ink);font-family:"Patrick Hand","Comic Sans MS","Segoe Print",cursive;font-size:19px;line-height:1.45;overflow-x:hidden}
+body{margin:0;background-color:var(--bg);color:var(--ink);font-family:"Patrick Hand","Comic Sans MS","Segoe Print",cursive;font-size:19px;line-height:1.45;overflow-x:hidden}
 
 /* Floating Doodles di Background */
 .doodles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
@@ -25,6 +25,44 @@ body{margin:0;background-color:var(--bg);background-image:linear-gradient(var(--
 .d4{top:74%;right:4%;animation-delay:3.1s}
 .d5{top:42%;right:2%;font-size:26px;animation-delay:1.8s}
 @keyframes floatDoodle{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-14px) rotate(8deg)}}
+
+/* Latar 2D: grid bergeser, awan lewat, ikon kartun melayang */
+/* Latar retro komik: sinar matahari + halftone */
+:root{--ray:rgba(255,216,77,.30);--dotA:rgba(255,143,177,.60);--dotB:rgba(124,203,242,.70)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ray:rgba(255,216,77,.08);--dotA:rgba(255,143,177,.28);--dotB:rgba(124,203,242,.30)}}
+:root[data-theme="dark"]{--ray:rgba(255,216,77,.08);--dotA:rgba(255,143,177,.28);--dotB:rgba(124,203,242,.30)}
+.rays{position:absolute;left:50%;top:38%;width:230vmax;height:230vmax;margin:-115vmax 0 0 -115vmax;background:repeating-conic-gradient(var(--ray) 0 6deg,transparent 6deg 12deg);-webkit-mask-image:radial-gradient(circle closest-side,#000 35%,transparent 100%);mask-image:radial-gradient(circle closest-side,#000 35%,transparent 100%);animation:raysSpin 140s linear infinite}
+@keyframes raysSpin{to{transform:rotate(360deg)}}
+.ht{position:absolute;inset:0}
+.ht i{position:absolute;inset:-28px;background-size:14px 14px;background-position:0 0,7px 7px;will-change:transform}
+.ht.a{-webkit-mask-image:radial-gradient(circle at 0 0,#000 0,transparent 55%);mask-image:radial-gradient(circle at 0 0,#000 0,transparent 55%)}
+.ht.a i{background-image:radial-gradient(circle,var(--dotA) 2.4px,transparent 2.9px),radial-gradient(circle,var(--dotA) 2.4px,transparent 2.9px);animation:dotDrift 12s linear infinite}
+.ht.b{-webkit-mask-image:radial-gradient(circle at 100% 100%,#000 0,transparent 55%);mask-image:radial-gradient(circle at 100% 100%,#000 0,transparent 55%)}
+.ht.b i{background-image:radial-gradient(circle,var(--dotB) 2.4px,transparent 2.9px),radial-gradient(circle,var(--dotB) 2.4px,transparent 2.9px);animation:dotDriftR 12s linear infinite}
+@keyframes dotDrift{to{transform:translate(28px,28px)}}
+@keyframes dotDriftR{to{transform:translate(-28px,-28px)}}
+.sh.s10{top:18%;right:15%;width:104px;animation-delay:-3.5s;animation-duration:7s}
+.sh{position:absolute;height:auto;opacity:.7}
+.sh.cloud{left:0;animation:cloudPass 100s linear infinite;opacity:.85}
+@keyframes cloudPass{from{transform:translateX(-25vw)}to{transform:translateX(112vw)}}
+.sh.bob{animation:shBob 6s ease-in-out infinite}
+@keyframes shBob{0%,100%{transform:translateY(0) rotate(-7deg)}50%{transform:translateY(-14px) rotate(7deg)}}
+.sh.twinkle{animation:shTwinkle 3.2s ease-in-out infinite}
+@keyframes shTwinkle{0%,100%{transform:scale(.85) rotate(0);opacity:.45}50%{transform:scale(1.15) rotate(12deg);opacity:.85}}
+.sh.c1{top:9%;width:150px;animation-duration:95s;animation-delay:-30s}
+.sh.c2{top:37%;width:110px;animation-duration:125s;animation-delay:-80s}
+.sh.c3{top:67%;width:130px;animation-duration:105s;animation-delay:-50s}
+.sh.s1{top:14%;left:4%;width:44px;--fill:var(--yel)}
+.sh.s2{top:30%;right:5%;width:42px;--fill:var(--sky);animation-delay:-1.5s}
+.sh.s3{top:56%;left:3%;width:62px;--fill:var(--pink);animation-delay:-3s;animation-duration:7s}
+.sh.s4{top:72%;right:4%;width:44px;--fill:var(--mint);animation-delay:-2s}
+.sh.s5{top:22%;left:9%;width:30px;--fill:var(--sky);animation-delay:-1s}
+.sh.s6{top:84%;left:7%;width:36px;--fill:var(--pink);animation-delay:-4s;animation-duration:7.5s}
+.sh.s7{top:8%;right:10%;width:34px;--fill:var(--pink);animation-delay:-2.5s;animation-duration:6.5s}
+.sh.s8{top:46%;right:9%;width:32px;--fill:var(--yel);animation-delay:-2s}
+.sh.s9{top:88%;right:13%;width:30px;--fill:var(--mint);animation-delay:-1s}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sh{opacity:.5}}
+:root[data-theme="dark"] .sh{opacity:.5}
 
 .wrap{max-width:1000px;margin:0 auto;padding:20px 18px 48px;position:relative;z-index:1}
 .wob{border:3px solid var(--ink);border-radius:255px 18px 225px 18px/18px 225px 18px 255px}
@@ -187,18 +225,42 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);background:var(--ink);color:var(--bg);padding:10px 20px;border-radius:14px;opacity:0;pointer-events:none;transition:.25s;max-width:90vw;text-align:center;z-index:10}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 footer{text-align:center;margin-top:36px;color:var(--muted);font-size:17px}
-@media (max-width:680px){.doodles{display:none}}
+@media (max-width:680px){.doodles .sh:not(.cloud){display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 
 <div class="doodles" aria-hidden="true">
-  <span class="doodle d1">✨</span>
-  <span class="doodle d2">⚡</span>
-  <span class="doodle d3">💥</span>
-  <span class="doodle d4">🎬</span>
-  <span class="doodle d5">⭐</span>
+  <div class="rays"></div>
+  <div class="ht a"><i></i></div>
+  <div class="ht b"><i></i></div>
+  <svg width="0" height="0" style="position:absolute" focusable="false">
+    <defs>
+      <symbol id="p-cloud" viewBox="0 0 120 70"><path d="M30 62C10 62 4 42 20 36C18 18 40 10 52 24C60 8 90 12 90 32C112 30 118 56 98 62Z" style="fill:var(--card);stroke:var(--ink);stroke-width:4;stroke-linejoin:round"/></symbol>
+      <symbol id="p-star" viewBox="0 0 100 100"><polygon points="50,6 62,38 96,38 68,58 79,92 50,72 21,92 32,58 4,38 38,38" style="fill:var(--fill);stroke:var(--ink);stroke-width:4;stroke-linejoin:round"/></symbol>
+      <symbol id="p-bolt" viewBox="0 0 100 100"><polygon points="58,4 20,56 46,56 38,96 80,40 54,40" style="fill:var(--fill);stroke:var(--ink);stroke-width:4;stroke-linejoin:round"/></symbol>
+      <symbol id="p-burst" viewBox="0 0 100 100"><polygon points="50.0,2.0 56.9,19.8 70.8,6.8 69.3,25.8 87.5,20.1 77.9,36.5 96.8,39.3 81.0,50.0 96.8,60.7 77.9,63.5 87.5,79.9 69.3,74.2 70.8,93.2 56.9,80.2 50.0,98.0 43.1,80.2 29.2,93.2 30.7,74.2 12.5,79.9 22.1,63.5 3.2,60.7 19.0,50.0 3.2,39.3 22.1,36.5 12.5,20.1 30.7,25.8 29.2,6.8 43.1,19.8" style="fill:var(--fill);stroke:var(--ink);stroke-width:4;stroke-linejoin:round"/></symbol>
+      <symbol id="p-pow" viewBox="0 0 100 100"><polygon points="50.0,2.0 56.9,19.8 70.8,6.8 69.3,25.8 87.5,20.1 77.9,36.5 96.8,39.3 81.0,50.0 96.8,60.7 77.9,63.5 87.5,79.9 69.3,74.2 70.8,93.2 56.9,80.2 50.0,98.0 43.1,80.2 29.2,93.2 30.7,74.2 12.5,79.9 22.1,63.5 3.2,60.7 19.0,50.0 3.2,39.3 22.1,36.5 12.5,20.1 30.7,25.8 29.2,6.8 43.1,19.8" style="fill:var(--fill);stroke:var(--ink);stroke-width:4;stroke-linejoin:round"/><text x="50" y="61" text-anchor="middle" style="font-family:'Gochi Hand','Patrick Hand',cursive;font-size:30px;fill:#222036">POW!</text></symbol>
+      <symbol id="p-wow" viewBox="0 0 120 90"><path d="M14 8H106Q116 8 116 18V52Q116 62 106 62H64L38 84L42 62H14Q4 62 4 52V18Q4 8 14 8Z" style="fill:#fff;stroke:var(--ink);stroke-width:4;stroke-linejoin:round"/><text x="60" y="45" text-anchor="middle" style="font-family:'Gochi Hand','Patrick Hand',cursive;font-size:28px;fill:#222036">WOW!</text></symbol>
+      <symbol id="p-note" viewBox="0 0 100 100"><g style="fill:var(--fill);stroke:var(--ink);stroke-width:4;stroke-linejoin:round"><path d="M46 14L46 74L54 74L54 30C72 34 82 44 80 62C88 44 78 22 54 14Z"/><ellipse cx="34" cy="76" rx="17" ry="12"/></g></symbol>
+      <symbol id="p-sparkle" viewBox="0 0 100 100"><path d="M50 4C54 34 66 46 96 50C66 54 54 66 50 96C46 66 34 54 4 50C34 46 46 34 50 4Z" style="fill:var(--fill);stroke:var(--ink);stroke-width:4;stroke-linejoin:round"/></symbol>
+      <symbol id="p-heart" viewBox="0 0 100 100"><path d="M50 88C10 56 6 28 28 20C40 16 48 24 50 32C52 24 60 16 72 20C94 28 90 56 50 88Z" style="fill:var(--fill);stroke:var(--ink);stroke-width:4;stroke-linejoin:round"/></symbol>
+    </defs>
+  </svg>
+  <svg class="sh cloud c1" viewBox="0 0 120 70"><use href="#p-cloud"/></svg>
+  <svg class="sh cloud c2" viewBox="0 0 120 70"><use href="#p-cloud"/></svg>
+  <svg class="sh cloud c3" viewBox="0 0 120 70"><use href="#p-cloud"/></svg>
+  <svg class="sh twinkle s1" viewBox="0 0 100 100"><use href="#p-star"/></svg>
+  <svg class="sh bob s2" viewBox="0 0 100 100"><use href="#p-bolt"/></svg>
+  <svg class="sh bob s3" viewBox="0 0 100 100"><use href="#p-pow"/></svg>
+  <svg class="sh bob s4" viewBox="0 0 100 100"><use href="#p-note"/></svg>
+  <svg class="sh twinkle s5" viewBox="0 0 100 100"><use href="#p-sparkle"/></svg>
+  <svg class="sh bob s6" viewBox="0 0 100 100"><use href="#p-heart"/></svg>
+  <svg class="sh bob s7" viewBox="0 0 100 100"><use href="#p-note"/></svg>
+  <svg class="sh twinkle s8" viewBox="0 0 100 100"><use href="#p-sparkle"/></svg>
+  <svg class="sh bob s10" viewBox="0 0 120 90"><use href="#p-wow"/></svg>
+  <svg class="sh twinkle s9" viewBox="0 0 100 100"><use href="#p-star"/></svg>
 </div>
 
 <div class="wrap">
