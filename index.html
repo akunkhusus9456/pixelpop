@@ -84,7 +84,7 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 
 .thumb{height:124px;display:flex;align-items:center;justify-content:center;font-size:54px;border:3px solid var(--ink);border-radius:12px 40px 14px 40px/40px 14px 40px 14px;margin-bottom:10px;color:#222036;overflow:hidden;position:relative}
 .thumb img,.thumb video{width:100%;height:100%;object-fit:cover}
-.c-sfx{background:var(--yel)}.c-music{background:var(--sky)}.c-motion{background:var(--mint)}.c-sticker{background:var(--pink)}
+.c-sfx{background:var(--yel)}.c-overlay{background:var(--sky)}.c-motion{background:var(--mint)}.c-sticker{background:var(--pink)}
 
 /* Popup preview stiker & motion (rasio asli) */
 .thumb.zoomable{cursor:zoom-in}
@@ -119,6 +119,13 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 .wave span:nth-child(5){animation-delay:.3s;height:55px}
 .wave span:nth-child(6){animation-delay:.05s;height:25px}
 @keyframes eq{0%{transform:scaleY(.3)}100%{transform:scaleY(1.2)}}
+
+/* Piringan hitam Music Background */
+.c-music{background:var(--sky)}
+.vinyl{position:absolute;width:106px;height:106px;border-radius:50%;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);background:conic-gradient(transparent 0 18%,rgba(255,255,255,.2) 25%,transparent 32% 68%,rgba(255,255,255,.2) 75%,transparent 82%),radial-gradient(circle,#FF8FB1 0 29%,#222036 30% 47%,#33314f 48% 50%,#222036 51% 66%,#33314f 67% 69%,#222036 70%)}
+.thumb.is-playing .vinyl{animation:vinylSpin 2.4s linear infinite}
+@keyframes vinylSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.thumb.is-playing .vinyl{animation:none}}
 
 .card h3{margin:0;font-size:21px;font-weight:400}
 .meta{color:var(--muted);font-size:16px;margin:0 0 10px}
@@ -302,7 +309,12 @@ function openPreview(media, title){
 function card(it, isNew){
   var d=el("article","card wob"),th=el("div","thumb c-"+it.category);
   if(isNew) d.appendChild(el("span","badge","🔥 BARU"));
-  if(it.category === "sfx"){
+  if(it.category === "sfx" || it.category === "music"){
+    if(it.category === "music"){
+      var vinyl=el("div","vinyl");
+      vinyl.setAttribute("aria-hidden","true");
+      th.appendChild(vinyl);
+    }
     var wave=el("div","wave");
     for(var w=0;w<6;w++) wave.appendChild(document.createElement("span"));
     var p=el("button","play","▶");
